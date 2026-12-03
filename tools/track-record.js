@@ -140,7 +140,7 @@
     var endV = past[past.length - 1][1];
     svg("circle", { cx: x(ASOF), cy: y(endV), r: 4.5, "class": "dot-obs" }, g);
     var lastExp = vis.length ? vis[vis.length - 1] : null;
-    text(g, x(ASOF) + 8, y(endV) - 22, endV + " of " + D.scored + " scored came true", "dlabel halo");
+    text(g, x(ASOF) + 8, y(endV) - 22, endV + " of " + D.scored + " scored held", "dlabel halo");
     if (D.waiting) text(g, x(ASOF) + 8, y(endV) - 8, D.waiting + (narrow ? " more resolved early" :
       " more resolved early, counted on their deadlines"), "tick halo");
     if (lastExp) {
@@ -166,8 +166,8 @@
       var s = vis[i], px = x(t(s.date));
       cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.setAttribute("visibility", "visible");
       var rows = [];
-      if (s.obs !== null) rows.push({ key: "k-obs", value: s.obs, label: "came true" });
-      rows.push({ key: "k-exp", value: num(s.exp), label: "expected from the bands" });
+      if (s.obs !== null) rows.push({ key: "k-obs", value: s.obs, label: "held" });
+      rows.push({ key: "k-exp", value: num(s.exp), label: "expected to hold" });
       rows.push({ key: "k-rng", value: s.lo + " to " + s.hi, label: "range (90%)" });
       rows.push({ key: "", value: s.n, label: (s.past ? "scored by then" : "will be scored by then") });
       showTip(fig, tip, px, y(s.hi), rows, fmtDate(t(s.date), true) + " · " + s.due + " due");
@@ -302,8 +302,8 @@
     drawProgress();
     columns("c-added", null, [{ k: "added", cls: "sw-added", label: "published" }], true);
     columns("c-resolved", null, [
-      { k: "true", cls: "sw-true", label: "came true" },
-      { k: "false", cls: "sw-false", label: "did not" },
+      { k: "true", cls: "sw-true", label: "held" },
+      { k: "false", cls: "sw-false", label: "did not hold" },
       { k: "void", cls: "sw-void", label: "voided or reworded" }], false);
   }
 

@@ -163,3 +163,16 @@ details.tv table{min-width:0;}
   details.tv .tablewrap{max-height:none;}
   .chart .future{opacity:.5;}
 }
+
+/* At-a-glance verdict above the main chart. */
+.verdict{display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 12px; margin:14px 0 14px;
+  padding:10px 14px; border-radius:6px; border:1px solid var(--rule); background:var(--panel);
+  font-family:Archivo,system-ui,sans-serif; font-size:17px;}
+.verdict .vlabel{font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-faint);}
+.verdict b{font-weight:600;}
+.verdict.v-in{border-left:4px solid var(--good);}
+.verdict.v-out{border-left:4px solid var(--mid);}
+.verdict .vnums{font-size:13px; color:var(--ink-soft); font-variant-numeric:tabular-nums;}
+.legend-row .li{white-space:nowrap; display:inline-flex; align-items:center; gap:6px; margin-right:12px;}
+.legend-row .li .key{margin-left:0;}
+figure.chart > .ctitle{margin-bottom:2px;}

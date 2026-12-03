@@ -18,12 +18,12 @@ TARGET = 25          # resolutions per band before a band can be tested (methodo
 MIN_SHOW = 5         # fewest scored judgments in a band before its rate is drawn
 DUE_WEEKS = 6        # how far ahead the "coming due" list looks
 
-STATUS_LABEL = {"open": "Open", "true": "Came true", "false": "Did not come true",
+STATUS_LABEL = {"open": "Open", "true": "Held", "false": "Did not hold",
                 "voided": "Voided", "respecified": "Reworded", "expired-unresolved": "Expired unresolved"}
 STATUS_TIP = {
     "open": "Deadline not yet reached and no resolving event found.",
-    "true": "The claim was judged to have come true.",
-    "false": "The claim was judged not to have come true.",
+    "true": "The claim was judged to have held. Whether that counts in the judgment's favour depends on its band.",
+    "false": "The claim was judged not to have held. For a judgment rated unlikely, that is the expected outcome.",
     "voided": "Withdrawn because the claim was badly specified or its resolving event predated "
               "publication. Not scored.",
     "respecified": "Replaced by a reworded claim, which appears as its own row. Not scored.",
@@ -227,7 +227,7 @@ def build(json_path, out_dir, page, site, issue_href):
           + (f'<div class="ts">{sub}</div>' if sub else "") + "</div>")
     tile("Judgments published", n_pub, f"{len(added_now)} new in Issue {latest:02d}")
     tile("Open", n_open, f"{n_review} with a resolution under review" if n_review else "")
-    tile("Resolved", n_true + n_false, f"{n_true} came true, {n_false} did not")
+    tile("Resolved", n_true + n_false, f"{n_true} held, {n_false} did not")
     tile("Scored", C["scored"],
          "deadline passed and resolved"
          + (f"; {C['waiting']} resolved early and join on their deadlines" if C["waiting"] else ""))
@@ -241,7 +241,7 @@ def build(json_path, out_dir, page, site, issue_href):
                        + ("s" if len(added_now) != 1 else "") + ".")
     for j in resolved_now:
         changes.append(f"Resolved: <q>{e(j['claim'])}</q> {status_chip(j)} "
-                       f"(Issue {j['issue']:02d}, {band_chip(j['band'], bands)}).")
+                       f"against a band of {band_chip(j['band'], bands)} (Issue {j['issue']:02d}).")
     if changes:
         A('<ul class="changes">' + "".join(f"<li>{c}</li>" for c in changes) + "</ul>")
     A(f'<p class="note">Voided or reworded judgments, {n_void} so far, stay in the list below '
@@ -250,47 +250,60 @@ def build(json_path, out_dir, page, site, issue_href):
     # Hero chart: observed against band-implied expectation.
     lo, hi, exp, obs, sc = C["lo_now"], C["hi_now"], C["exp_now"], C["obs_now"], C["scored"]
     A('<h2 id="bands">Outcomes against the bands</h2>')
-    if sc:
-        wt = [j for j in J if j["status"] in ("true", "false") and d(j["deadline"]) > d(as_of)]
-        wt_true = sum(j["status"] == "true" for j in wt)
-        A(f'<p class="lede">Of the <b>{sc}</b> judgment{"s" if sc != 1 else ""} whose deadline'
-          f'{" has" if sc == 1 else "s have"} passed, <b>{obs}</b> came true. If the bands were right, '
-          f"about <b>{fmt(exp)}</b> would have, and anything from {lo} to {hi} would be "
-          "unremarkable. That is too few to say anything about calibration yet."
-          + (f" Another {len(wt)} resolved before their deadlines ({wt_true} came true, "
-             f"{len(wt) - wt_true} did not) and are counted on those dates." if wt else "")
-          + (f" The next scoring date is {long_date(nxt)}." if nxt else "") + "</p>")
-    else:
-        A('<p class="lede">No judgment has reached its deadline yet, so nothing is scored.</p>')
-    A('<p>The grey band is the range the bands themselves predict for the number of '
-      "judgments that come true; nine times in ten the count should fall inside it. The line "
-      "is what happened. A line that leaves the grey band and stays out, above or below, is a "
-      "sign that the bands are set too high or too low. The faded part to the right is the "
-      "judgments already scheduled to be scored, by deadline.</p>")
+    verdict = ("nothing scored yet" if not sc else
+               "inside the range the bands predict" if lo <= obs <= hi else
+               "fewer held than the bands predict" if obs < lo else
+               "more held than the bands predict")
+    vcls = "v-none" if not sc else ("v-in" if lo <= obs <= hi else "v-out")
+    A(f'<p class="verdict {vcls}"><span class="vlabel">So far</span> <b>{verdict}</b>'
+      + (f'<span class="vnums">{obs} of {sc} held · about {fmt(exp)} expected · '
+         f'range {lo} to {hi}</span>' if sc else "") + "</p>")
     A('<div class="ctl" role="group" aria-label="Time range">'
       '<button type="button" data-range="near" aria-pressed="true">Next four months</button>'
       '<button type="button" data-range="all" aria-pressed="false">All deadlines</button></div>')
-    A('<figure class="chart" id="c-cohort" data-chart="cohort" aria-label="Cumulative judgments '
-      'that came true, against the range the bands predict"><div class="plot"></div>'
-      '<figcaption class="legend-row"><span class="key k-obs"></span>Came true'
-      '<span class="key k-exp"></span>Expected from the bands'
-      '<span class="key k-rng"></span>Range the bands predict (90%)</figcaption></figure>')
+    A('<figure class="chart" id="c-cohort" data-chart="cohort" aria-label="Cumulative claims '
+      'that held, against the range the bands predict">'
+      '<div class="ctitle">Claims that held, counted as each deadline passes</div>'
+      '<div class="plot"></div>'
+      '<figcaption class="legend-row"><span class="li"><span class="key k-obs"></span>Claims that held</span>'
+      '<span class="li"><span class="key k-exp"></span>Expected to hold, from the bands</span>'
+      '<span class="li"><span class="key k-rng"></span>Range the bands predict (90%)</span></figcaption></figure>')
+    A('<p class="note">How to read it: the blue line counts claims that held. The grey band is '
+      "where that count should be, nine times in ten, if the bands are right. A line that leaves "
+      "the band and stays out means the bands are set too high or too low. The faded part is "
+      "judgments already scheduled to be scored.</p>")
+    if sc:
+        wt = [j for j in J if j["status"] in ("true", "false") and d(j["deadline"]) > d(as_of)]
+        wt_true = sum(j["status"] == "true" for j in wt)
+        A(f'<p>Of the <b>{sc}</b> judgment{"s" if sc != 1 else ""} whose deadline'
+          f'{" has" if sc == 1 else "s have"} passed, <b>{obs}</b> held. If the bands were right, '
+          f"about <b>{fmt(exp)}</b> would have held, and anything from {lo} to {hi} would be "
+          "unremarkable. That is too few to say anything about calibration yet."
+          + (f" Another {len(wt)} resolved before their deadlines ({wt_true} held, "
+             f"{len(wt) - wt_true} did not) and are counted on those dates." if wt else "")
+          + (f" The next scoring date is {long_date(nxt)}." if nxt else "") + "</p>")
+    else:
+        A('<p>No judgment has reached its deadline yet, so nothing is scored.</p>')
+    A('<p>An outcome says whether the claim held, not whether the judgment was right. A '
+      "judgment rated <i>highly unlikely</i> is expected not to hold. The bands are wrong only "
+      "if, across many judgments, claims in a band hold much more or much less often than the "
+      "band says.</p>")
     rows = "".join(
         f'<tr><td class="mono" data-l="Deadline">{s["date"]}</td>'
         f'<td class="num" data-l="Due that day">{s["due"]}</td>'
         f'<td class="num" data-l="Scored by then">{s["n"]}</td>'
-        f'<td class="num" data-l="Expected true">{s["exp"]:.2f}</td>'
+        f'<td class="num" data-l="Expected to hold">{s["exp"]:.2f}</td>'
         f'<td class="num" data-l="Range (90%)">{s["lo"]} to {s["hi"]}</td>'
-        f'<td class="num" data-l="Came true">{"" if s["obs"] is None else s["obs"]}</td></tr>'
+        f'<td class="num" data-l="Held">{"" if s["obs"] is None else s["obs"]}</td></tr>'
         for s in C["steps"])
     A('<details class="tv"><summary>Show as a table</summary><div class="tablewrap"><table>'
       "<thead><tr><th>Deadline</th><th>Due that day</th><th>Scored by then</th>"
-      "<th>Expected true</th><th>Range (90%)</th><th>Came true</th></tr></thead>"
+      "<th>Expected to hold</th><th>Range (90%)</th><th>Held</th></tr></thead>"
       f"<tbody>{rows}</tbody></table></div></details>")
 
     # Per-band summary with the rate drawn once it means something.
     A('<h3>By band</h3><p>Each band is a range of probabilities. Once enough of a band\'s '
-      "judgments are scored, the share that came true should sit inside that range. A band's "
+      "judgments are scored, the share that held should sit inside that range. A band's "
       f"share is drawn here once {MIN_SHOW} of its judgments are scored, with the range of "
       "shares that count would be consistent with.</p><div class=\"bandrows\">")
     for b in data["bands"]:
@@ -304,7 +317,7 @@ def build(json_path, out_dir, page, site, issue_href):
             clo, chi = clopper_pearson(k, len(sc_b))
             mark = (f'<span class="ci" style="left:{clo*100:.1f}%;width:{(chi-clo)*100:.1f}%"></span>'
                     f'<span class="dot" style="left:{k/len(sc_b)*100:.1f}%"></span>')
-        state = (f"{k} of {len(sc_b)} scored came true" if len(sc_b) >= MIN_SHOW
+        state = (f"{k} of {len(sc_b)} scored held" if len(sc_b) >= MIN_SHOW
                  else f"{len(sc_b)} scored of {len(rows_b)} published")
         A(f'<div class="bandrow"><div class="bn">{band_chip(b["band"], bands)}</div>'
           f'<div class="track" role="img" aria-label="{e(b["band"])}: band {round(b["low"]*100)} '
@@ -359,17 +372,17 @@ def build(json_path, out_dir, page, site, issue_href):
       '<div class="plot"></div></figure>'
       '<figure class="chart" data-chart="resolved" id="c-resolved" aria-label="Resolutions per week">'
       '<figcaption class="ctitle">Resolved</figcaption><div class="plot"></div>'
-      '<div class="legend-row"><span class="key sw-true"></span>Came true'
-      '<span class="key sw-false"></span>Did not<span class="key sw-void"></span>Voided or reworded'
+      '<div class="legend-row"><span class="li"><span class="key sw-true"></span>Held</span>'
+      '<span class="li"><span class="key sw-false"></span>Did not hold</span><span class="li"><span class="key sw-void"></span>Voided or reworded</span>'
       "</div></figure></div>")
     rows = "".join(
         f'<tr><td class="mono" data-l="Week of">{w["date"]}</td><td data-l="Issue">{w["issue"]:02d}</td>'
-        f'<td class="num" data-l="Published">{w["added"]}</td><td class="num" data-l="Came true">{w["true"]}</td>'
-        f'<td class="num" data-l="Did not">{w["false"]}</td><td class="num" data-l="Voided or reworded">{w["void"]}</td></tr>'
+        f'<td class="num" data-l="Published">{w["added"]}</td><td class="num" data-l="Held">{w["true"]}</td>'
+        f'<td class="num" data-l="Did not hold">{w["false"]}</td><td class="num" data-l="Voided or reworded">{w["void"]}</td></tr>'
         for w in C["weeks"])
     A('<details class="tv"><summary>Show as a table</summary><div class="tablewrap"><table>'
-      "<thead><tr><th>Week of</th><th>Issue</th><th>Published</th><th>Came true</th>"
-      f"<th>Did not</th><th>Voided or reworded</th></tr></thead><tbody>{rows}</tbody></table></div></details>")
+      "<thead><tr><th>Week of</th><th>Issue</th><th>Published</th><th>Held</th>"
+      f"<th>Did not hold</th><th>Voided or reworded</th></tr></thead><tbody>{rows}</tbody></table></div></details>")
 
     # Every judgment.
     A(f'<details class="sec" id="all-sec"><summary><h2 id="all">Every judgment'
@@ -380,7 +393,7 @@ def build(json_path, out_dir, page, site, issue_href):
     A('<div class="filters" role="group" aria-label="Filter the list">'
       '<label>Status <select data-f="status"><option value="">All</option>'
       '<option value="open">Open</option><option value="review">Under review</option>'
-      '<option value="true">Came true</option><option value="false">Did not come true</option>'
+      '<option value="true">Held</option><option value="false">Did not hold</option>'
       '<option value="void">Voided or reworded</option></select></label>'
       '<label>Band <select data-f="band"><option value="">All</option>'
       + "".join(f'<option>{e(b["band"])}</option>' for b in data["bands"]
@@ -412,13 +425,13 @@ def build(json_path, out_dir, page, site, issue_href):
     # Method.
     A('<h2 id="method">How this is worked out</h2>'
       "<p><b>Why a judgment waits for its deadline.</b> A judgment can resolve before its "
-      "deadline in one direction only. <q>X will happen by June</q> can come true in March, "
+      "deadline in one direction only. <q>X will happen by June</q> can hold in March, "
       "but cannot fail until June. Counting early resolutions as they arrive would fill the "
       "early record with one kind of outcome. So a judgment is scored when its deadline "
       "passes, whenever it resolved, and the record compares like with like.</p>"
       "<p><b>Expected counts.</b> Each judgment contributes the midpoint of its band: "
       "<i>likely</i> (about 55% to 75%) counts as 0.65, <i>unlikely</i> (about 25% to 35%) as "
-      "0.30. The range is the central 90% of the number of judgments that would come true if "
+      "0.30. The range is the central 90% of the number of claims that would hold if "
       "each did so with that probability, independently. Some judgments turn on related "
       "events, so the true range is somewhat wider than shown.</p>"
       "<p><b>What is left out.</b> Voided and reworded judgments are not scored. A resolution "
