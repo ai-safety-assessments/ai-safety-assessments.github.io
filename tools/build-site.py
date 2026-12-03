@@ -11,7 +11,7 @@ Anything else is rendered generically.
 
 Usage: python3 tools/build-site.py <output-dir>
 """
-import sys, pathlib, html, datetime, subprocess, tempfile, re
+import sys, pathlib, html, datetime, subprocess, tempfile, re, importlib.util
 
 try:
     import markdown as md_lib
@@ -25,7 +25,7 @@ WEEKLY_BUILDER = ROOT / "tools" / "build-weekly-page.py"
 SHELL = (ROOT / "tools" / "page-shell.html").read_text(encoding="utf-8")
 SITE = "https://ai-safety-assessments.github.io/"
 DESCRIPTION = "Evidence-graded assessment of AI safety developments."
-SECTIONS = ["reports", "baseline", "register"]
+SECTIONS = ["reports", "baseline"]
 
 
 def page(title, body, root, canonical, description=DESCRIPTION):
@@ -112,6 +112,18 @@ def main():
             index.append(f'<li><a href="{section}/{doc.stem}.html">{html.escape(label)}</a></li>')
         index.append("</ul>")
 
+    # Track record, built from register/register.json (written by publish.sh).
+    register = ROOT / "register" / "register.json"
+    if register.is_file():
+        spec = importlib.util.spec_from_file_location(
+            "track_record", ROOT / "tools" / "build-track-record.py")
+        tr = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tr)
+        tr.build(register, OUT, page, SITE,
+                 lambda j: f"../reports/{j['registered']}-weekly.html")
+        index.insert(1, '<h2>Track record</h2><ul><li><a href="track-record/">Every judgment '
+                     "and how the outcomes compare with the bands</a></li></ul>")
+
     # About page, built from about.md at the repository root.
     about_src = ROOT / "about.md"
     if about_src.is_file():
@@ -127,6 +139,7 @@ def main():
                      "and does not claim</li></ul>")
 
     index.append(f'<div class="foot"><span>AI Safety Assessments</span>'
+                 f'<span><a href="track-record/">Track record</a></span>'
                  f'<span><a href="about/">How to read this</a></span>'
                  f'<span>Built {datetime.date.today().isoformat()}</span></div>')
     (OUT / "index.html").write_text(page("Index", "\n".join(index), "", SITE), encoding="utf-8")

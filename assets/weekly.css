@@ -238,3 +238,14 @@ nav.toc .toggle-all:hover{color:var(--accent-ink); border-color:var(--accent);}
   details.sec > summary::after, nav.toc .toggle-all{display:none;}
   details.sec{border:none;}
 }
+
+/* ---------------------------------------------------------------- *
+ * Site links above every page. Added 2026-12-03.
+ * ---------------------------------------------------------------- */
+nav.site{display:flex; flex-wrap:wrap; gap:4px 18px; padding:14px 0 0;
+  font-family:Archivo,system-ui,sans-serif; font-size:13px;}
+nav.site a{color:var(--ink-soft); text-decoration:none;}
+nav.site a:first-child{color:var(--ink); font-weight:600; margin-right:auto;}
+nav.site a:hover{color:var(--accent-ink);}
+nav.site + .mast{padding-top:22px;}
+@media print{ nav.site{display:none;} }

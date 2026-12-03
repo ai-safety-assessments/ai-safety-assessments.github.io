@@ -1,0 +1,165 @@
+/* Track-record page. Loaded after weekly.css, on that page only.
+   Series colours were checked with the dataviz palette validator against both
+   page surfaces (light #f6f7f4, dark #151b1d): blue/orange pass the colour-
+   blindness separation checks in both modes. Orange is below 3:1 on the light
+   surface, so every chart that uses it has a legend and a table view. */
+:root{
+  --c-true:#257de0; --c-false:#f47230; --c-void:#a9b0ab; --c-exp:#4c585e;
+  --c-rng:rgba(76,88,94,.13); --c-prog:#1f6e68; --c-added:#1f6e68;
+  --grid:#e3e7e0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --c-true:#338ced; --c-false:#e76624; --c-void:#5d6864; --c-exp:#a3b0ab;
+    --c-rng:rgba(163,176,171,.2); --c-prog:#57b0a8; --c-added:#57b0a8; --grid:#232c2f;
+  }
+}
+:root[data-theme="dark"]{
+  --c-true:#338ced; --c-false:#e76624; --c-void:#5d6864; --c-exp:#a3b0ab;
+  --c-rng:rgba(163,176,171,.2); --c-prog:#57b0a8; --c-added:#57b0a8; --grid:#232c2f;
+}
+
+/* Figures in tiles: sans, proportional digits. */
+.tiles{display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:6px 0 16px;}
+.tile{background:var(--panel); border:1px solid var(--rule); border-radius:6px; padding:12px 14px 12px;}
+.tile .tl{font-family:Archivo,system-ui,sans-serif; font-size:12.5px; color:var(--ink-soft);}
+.tile .tv{font-family:Archivo,system-ui,sans-serif; font-weight:600; font-size:30px; line-height:1.15; margin:2px 0 2px; color:var(--ink);}
+.tile .ts{font-family:Archivo,system-ui,sans-serif; font-size:12px; color:var(--ink-faint); line-height:1.35;}
+.tile .countdown{display:block; color:var(--accent-ink); font-weight:600;}
+.changes{font-size:15px; padding-left:20px;}
+.changes q{font-style:italic;}
+.lede{font-size:17px; line-height:1.55;}
+
+/* Chips. */
+.band{font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:500; padding:1px 7px 2px;
+  border-radius:3px; white-space:nowrap; background:var(--na-bg); color:var(--ink-soft);}
+.st{font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600; padding:1px 7px 2px;
+  border-radius:3px; white-space:nowrap; background:var(--na-bg); color:var(--ink-soft);}
+.st::before{content:""; display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:6px;
+  vertical-align:1px; background:currentColor; opacity:.55;}
+.st-true::before{background:var(--c-true); opacity:1;}
+.st-false::before{background:var(--c-false); opacity:1;}
+.st-voided::before, .st-respecified::before{background:var(--c-void); opacity:1;}
+.st-review{color:var(--mid); background:var(--mid-bg);}
+.st-review::before{background:var(--mid); opacity:1;}
+.st-open::before{background:transparent; border:1.5px solid var(--ink-faint); width:5px; height:5px;}
+
+/* Charts. */
+figure.chart{margin:10px 0 6px; position:relative;}
+figure.chart .plot{width:100%; outline:none; border-radius:4px;}
+figure.chart .plot:focus-visible{outline:2px solid var(--accent); outline-offset:4px;}
+figure.chart svg{display:block; overflow:visible; font-family:Archivo,system-ui,sans-serif;}
+.chart .grid{stroke:var(--grid); stroke-width:1;}
+.chart .axis{stroke:var(--rule); stroke-width:1;}
+.chart .tick{font-family:"IBM Plex Mono",monospace; font-size:10.5px; fill:var(--ink-faint); font-variant-numeric:tabular-nums;}
+.chart .dlabel{font-size:12.5px; font-weight:600; fill:var(--ink);}
+.chart .dlabel.sm{font-weight:500; fill:var(--ink-soft);}
+.chart .halo{paint-order:stroke; stroke:var(--paper); stroke-width:3px; stroke-linejoin:round;}
+.chart .cap{font-family:"IBM Plex Mono",monospace; font-size:10.5px; fill:var(--ink-soft);}
+.chart .rng{fill:var(--c-rng); stroke:none;}
+.chart .ln-exp{fill:none; stroke:var(--c-exp); stroke-width:2; stroke-linejoin:round; stroke-linecap:round;}
+.chart .ln-obs{fill:none; stroke:var(--c-true); stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round;}
+.chart .dot-obs{fill:var(--c-true); stroke:var(--paper); stroke-width:2;}
+.chart .future{opacity:.42;}
+.chart .today{stroke:var(--ink-faint); stroke-width:1;}
+.chart .cross{stroke:var(--ink-soft); stroke-width:1;}
+.chart .target{stroke:var(--accent); stroke-width:1; opacity:.7;}
+.chart .ln-prog{fill:none; stroke:var(--c-prog); stroke-width:2; stroke-linejoin:round;}
+.chart .dot-prog{fill:var(--c-prog); stroke:var(--paper); stroke-width:2;}
+.chart .bar.sw-true{fill:var(--c-true);}
+.chart .bar.sw-false{fill:var(--c-false);}
+.chart .bar.sw-void{fill:var(--c-void);}
+.chart .bar.sw-added{fill:var(--c-added);}
+.chart .hit{outline:none;}
+.chart .hit.on, .chart .hit:focus-visible{fill:color-mix(in srgb,var(--ink) 6%,transparent);}
+
+.legend-row, .ctitle{font-family:Archivo,system-ui,sans-serif; font-size:12.5px; color:var(--ink-soft);}
+.legend-row{display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; margin-top:8px;}
+.legend-row .key{display:inline-block; margin-left:10px;}
+.legend-row .key:first-child{margin-left:0;}
+.ctitle{font-weight:600; color:var(--ink); font-size:13.5px; margin-bottom:4px;}
+.key, .ct-k{width:16px; height:0; border-top:2px solid; vertical-align:middle;}
+.k-obs{border-color:var(--c-true);}
+.k-exp{border-color:var(--c-exp);}
+.k-rng{height:10px; border:none; background:var(--c-rng); border-radius:2px;}
+.k-prog{border-color:var(--c-prog);}
+.sw-true, .sw-false, .sw-void, .sw-added{width:10px; height:10px; border:none; border-radius:2px;}
+span.sw-true{background:var(--c-true);} span.sw-false{background:var(--c-false);}
+span.sw-void{background:var(--c-void);} span.sw-added{background:var(--c-added);}
+
+.ctip{display:none; position:absolute; z-index:8; pointer-events:none; min-width:150px;
+  background:var(--paper); border:1px solid var(--rule); border-radius:5px; padding:8px 10px;
+  box-shadow:0 4px 14px rgba(0,0,0,.12); font-family:Archivo,system-ui,sans-serif; font-size:12.5px; color:var(--ink-soft);}
+.ctip .ct-h{font-size:11.5px; color:var(--ink-faint); margin-bottom:4px;}
+.ctip .ct-r{white-space:nowrap; line-height:1.6;}
+.ctip .ct-k{display:inline-block; margin-right:7px;}
+.ctip .ct-k.none{border-color:transparent;}
+.ctip b{color:var(--ink); font-weight:600; font-variant-numeric:tabular-nums;}
+
+.ctl{display:flex; gap:6px; margin:4px 0 0;}
+.ctl button, .filters select, .filters input{font-family:Archivo,system-ui,sans-serif; font-size:12.5px;
+  color:var(--ink-soft); background:var(--paper); border:1px solid var(--rule); border-radius:4px; padding:4px 10px;}
+.ctl button{cursor:pointer;}
+.ctl button[aria-pressed="true"]{color:var(--accent-ink); border-color:var(--accent); background:var(--kj-bg); font-weight:600;}
+.ctl button:focus-visible, .filters select:focus-visible, .filters input:focus-visible{outline:2px solid var(--accent); outline-offset:1px;}
+
+.pair{display:grid; grid-template-columns:1fr 1fr; gap:24px;}
+.multiples{display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:18px 24px; margin:12px 0 6px;}
+.multiples .chart{margin:0;}
+.psub{font-family:Archivo,system-ui,sans-serif; font-size:12px; color:var(--ink-faint); margin:-2px 0 4px;}
+/* Before the script has run, the chart boxes would be empty: say so. */
+html:not(.tr-js) figure.chart .plot::before, html:not(.tr-js) .multiples::before{
+  content:"Chart needs JavaScript. The same numbers are in the table below.";
+  display:block; font-size:13.5px; color:var(--ink-faint); padding:10px 0;}
+
+/* Per-band rows. */
+.bandrows{margin:10px 0 8px;}
+.bandrow{display:grid; grid-template-columns:150px 1fr 170px; gap:12px; align-items:center; padding:5px 0;}
+.bandrow .bs{font-family:Archivo,system-ui,sans-serif; font-size:12.5px; color:var(--ink-soft);}
+.track{position:relative; height:14px; background:linear-gradient(var(--grid),var(--grid)) center/100% 1px no-repeat;}
+.track .rng{position:absolute; top:2px; height:10px; background:var(--c-rng); border:1px solid color-mix(in srgb,var(--c-exp) 45%,transparent); border-radius:3px;}
+.track .ci{position:absolute; top:6px; height:2px; background:var(--c-true);}
+.track .dot{position:absolute; top:2px; width:10px; height:10px; margin-left:-5px; border-radius:50%; background:var(--c-true); box-shadow:0 0 0 2px var(--paper);}
+.track.ticks{background:none; height:16px;}
+.track.ticks span{position:absolute; transform:translateX(-50%); font-family:"IBM Plex Mono",monospace; font-size:10.5px; color:var(--ink-faint);}
+.track.ticks span:first-child{transform:none;} .track.ticks span:last-child{transform:translateX(-100%);}
+
+/* Coming due. */
+ol.due{list-style:none; padding:0; margin:12px 0; max-width:none;}
+ol.due li{display:grid; grid-template-columns:92px 1fr; gap:14px; padding:12px 0; border-top:1px solid var(--rule); margin:0;}
+ol.due li:last-child{border-bottom:1px solid var(--rule);}
+.dd .ddate{display:block; font-family:Archivo,system-ui,sans-serif; font-weight:600; font-size:17px;}
+.dd .countdown{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--accent-ink);}
+.countdown.passed{color:var(--ink-faint);}
+.dc p{margin:0 0 6px; font-size:15.5px;}
+.dc .meta{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; font-size:13px;}
+
+/* Filters and the full list. */
+.filters{display:flex; flex-wrap:wrap; gap:8px 14px; align-items:end; margin:10px 0 4px;
+  font-family:Archivo,system-ui,sans-serif; font-size:12px; color:var(--ink-faint);}
+.filters label{display:flex; flex-direction:column; gap:3px;}
+.filters .grow{flex:1; min-width:180px;}
+.filters input{width:100%;}
+.fcount{font-size:12px; margin-left:auto; padding-bottom:6px;}
+.tablewrap.reg table{min-width:1040px;}
+.tablewrap.reg td:nth-child(2){min-width:320px;}
+details.tv{margin:6px 0 18px;}
+details.tv > summary{cursor:pointer; font-family:Archivo,system-ui,sans-serif; font-size:12.5px; color:var(--accent-ink);}
+details.tv .tablewrap{max-height:420px;}
+details.tv table{min-width:0;}
+
+@media (max-width:700px){
+  .pair{grid-template-columns:1fr;}
+  .bandrow{grid-template-columns:1fr; gap:4px; padding:8px 0;}
+  .bandrow.axis .bn, .bandrow.axis .bs{display:none;}
+  ol.due li{grid-template-columns:1fr; gap:4px;}
+  .dd{display:flex; gap:10px; align-items:baseline;}
+  .tablewrap.reg table{min-width:0;}
+  .tablewrap.reg td:nth-child(2){min-width:0;}
+  .tile .tv{font-size:26px;}
+}
+@media print{
+  .ctl, .filters, details.tv > summary{display:none;}
+  details.tv .tablewrap{max-height:none;}
+  .chart .future{opacity:.5;}
+}

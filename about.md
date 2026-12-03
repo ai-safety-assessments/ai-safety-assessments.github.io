@@ -139,13 +139,16 @@ or axis shows its meaning.
 embargoed material or private communication.
 
 **Track record.** Every judgment is recorded with its wording, band, confidence
-and deadline fixed at publication, and is scored when its deadline passes or it
-resolves. Until enough judgments have resolved, the method can be inspected but
-its accuracy has not been measured.
+and deadline fixed at publication, and is scored when its deadline passes,
+including one that resolved earlier. Until enough judgments have been scored, the
+method can be inspected but its accuracy has not been measured. The
+[track record](../track-record/) lists every judgment and compares the outcomes
+so far with what the bands said.
 
 ## What is published
 
-The issues are published here. The analyst notes are not: worksheets, rating
+The issues are published here, with the list of judgments on the
+[track record](../track-record/) page. The analyst notes are not: worksheets, rating
 and verification records, and drafting notes.
 
 The notes are withheld so they are not taken for part of the assessment. Each
