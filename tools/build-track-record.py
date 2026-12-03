@@ -118,6 +118,10 @@ def compute(data):
     J = data["judgments"]
     for j in J:
         j["mid"] = bands[j["band"]]["mid"]
+        # The way the judgment leans: towards the claim holding if its band is above
+        # 50%, towards it not holding if below. q is the chance of going that way.
+        j["q"] = max(j["mid"], 1 - j["mid"])
+        j["hit"] = (j["status"] == "true") == (j["mid"] > 0.5)
         j["due"] = d(j["deadline"]) <= as_of
         j["scored"] = j["due"] and j["status"] in ("true", "false")
         j["awaiting"] = j["due"] and j["status"] == "open"
@@ -133,19 +137,19 @@ def compute(data):
         past = d(date) <= as_of
         if past:
             done = [j for j in group if j["scored"]]
-            ps += [j["mid"] for j in done]
-            obs += sum(j["status"] == "true" for j in done)
+            ps += [j["q"] for j in done]
+            obs += sum(j["hit"] for j in done)
             scored_n += len(done)
         else:
-            ps += [j["mid"] for j in group]
+            ps += [j["q"] for j in group]
         lo, hi = central90(ps)
         steps.append({"date": date, "due": len(group), "n": len(ps), "exp": round(sum(ps), 3),
                       "lo": lo, "hi": hi, "past": past,
                       "obs": obs if past else None})
 
     scored = [j for j in J if j["scored"]]
-    exp_now = sum(j["mid"] for j in scored)
-    lo_now, hi_now = central90([j["mid"] for j in scored]) if scored else (0, 0)
+    exp_now = sum(j["q"] for j in scored)
+    lo_now, hi_now = central90([j["q"] for j in scored]) if scored else (0, 0)
 
     # Per-band progress towards a testable number of scored judgments.
     progress = []
@@ -174,7 +178,7 @@ def compute(data):
         })
     return {"as_of": data["as_of"], "steps": steps, "progress": progress, "weeks": weeks,
             "target": TARGET, "first": issues[0]["date"],
-            "scored": len(scored), "obs_now": sum(j["status"] == "true" for j in scored),
+            "scored": len(scored), "obs_now": sum(j["hit"] for j in scored),
             "waiting": sum(j["status"] in ("true", "false") and not j["due"] for j in J),
             "exp_now": round(exp_now, 3), "lo_now": lo_now, "hi_now": hi_now}
 
@@ -241,7 +245,9 @@ def build(json_path, out_dir, page, site, issue_href):
                        + ("s" if len(added_now) != 1 else "") + ".")
     for j in resolved_now:
         changes.append(f"Resolved: <q>{e(j['claim'])}</q> {status_chip(j)} "
-                       f"against a band of {band_chip(j['band'], bands)} (Issue {j['issue']:02d}).")
+                       f"against a band of {band_chip(j['band'], bands)}, so it "
+                       + ("went as expected" if j["hit"] else "went against its lean")
+                       + f" (Issue {j['issue']:02d}).")
     if changes:
         A('<ul class="changes">' + "".join(f"<li>{c}</li>" for c in changes) + "</ul>")
     A(f'<p class="note">Voided or reworded judgments, {n_void} so far, stay in the list below '
@@ -251,54 +257,60 @@ def build(json_path, out_dir, page, site, issue_href):
     lo, hi, exp, obs, sc = C["lo_now"], C["hi_now"], C["exp_now"], C["obs_now"], C["scored"]
     A('<h2 id="bands">Outcomes against the bands</h2>')
     verdict = ("nothing scored yet" if not sc else
-               "inside the range the bands predict" if lo <= obs <= hi else
-               "fewer held than the bands predict" if obs < lo else
-               "more held than the bands predict")
+               "in line with the bands" if lo <= obs <= hi else
+               "fewer went as expected than the bands allow" if obs < lo else
+               "more went as expected than the bands allow")
     vcls = "v-none" if not sc else ("v-in" if lo <= obs <= hi else "v-out")
     A(f'<p class="verdict {vcls}"><span class="vlabel">So far</span> <b>{verdict}</b>'
-      + (f'<span class="vnums">{obs} of {sc} held · about {fmt(exp)} expected · '
+      + (f'<span class="vnums">{obs} of {sc} went as expected · about {fmt(exp)} should have · '
          f'range {lo} to {hi}</span>' if sc else "") + "</p>")
+    A('<p class="note">Every judgment leans one way. One rated <i>likely</i> expects its claim to '
+      "hold; one rated <i>unlikely</i> or <i>highly unlikely</i> expects it not to. A judgment "
+      "<b>goes as expected</b> when the outcome matches its lean. Not every one should: a "
+      "<i>highly unlikely</i> judgment (about 10% to 20%) should go as expected about 85% of the "
+      "time, a <i>realistic possibility</i> (about 40% to 50%) only a little over half the time.</p>")
     A('<div class="ctl" role="group" aria-label="Time range">'
       '<button type="button" data-range="near" aria-pressed="true">Next four months</button>'
       '<button type="button" data-range="all" aria-pressed="false">All deadlines</button></div>')
-    A('<figure class="chart" id="c-cohort" data-chart="cohort" aria-label="Cumulative claims '
-      'that held, against the range the bands predict">'
-      '<div class="ctitle">Claims that held, counted as each deadline passes</div>'
+    A('<figure class="chart" id="c-cohort" data-chart="cohort" aria-label="Cumulative judgments '
+      'that went as expected, against the range the bands allow">'
+      '<div class="ctitle">Judgments that went as expected, counted as each deadline passes</div>'
       '<div class="plot"></div>'
-      '<figcaption class="legend-row"><span class="li"><span class="key k-obs"></span>Claims that held</span>'
-      '<span class="li"><span class="key k-exp"></span>Expected to hold, from the bands</span>'
-      '<span class="li"><span class="key k-rng"></span>Range the bands predict (90%)</span></figcaption></figure>')
-    A('<p class="note">How to read it: the blue line counts claims that held. The grey band is '
-      "where that count should be, nine times in ten, if the bands are right. A line that leaves "
-      "the band and stays out means the bands are set too high or too low. The faded part is "
-      "judgments already scheduled to be scored.</p>")
+      '<figcaption class="legend-row"><span class="li"><span class="key k-obs"></span>Went as expected</span>'
+      '<span class="li"><span class="key k-exp"></span>How many should, given the bands</span>'
+      '<span class="li"><span class="key k-rng"></span>Range the bands allow (90%)</span></figcaption></figure>')
+    A('<p class="note">How to read it: the blue line counts judgments that went as expected. The '
+      "grey band is where that count should be, nine times in ten, if the bands are right. Below "
+      "the band means the judgments are too confident; above it means they are not confident "
+      "enough. The faded part is judgments already scheduled to be scored.</p>")
     if sc:
+        scored_j = [j for j in J if j["scored"]]
         wt = [j for j in J if j["status"] in ("true", "false") and d(j["deadline"]) > d(as_of)]
-        wt_true = sum(j["status"] == "true" for j in wt)
+        wt_hit = sum(j["hit"] for j in wt)
         A(f'<p>Of the <b>{sc}</b> judgment{"s" if sc != 1 else ""} whose deadline'
-          f'{" has" if sc == 1 else "s have"} passed, <b>{obs}</b> held. If the bands were right, '
-          f"about <b>{fmt(exp)}</b> would have held, and anything from {lo} to {hi} would be "
-          "unremarkable. That is too few to say anything about calibration yet."
-          + (f" Another {len(wt)} resolved before their deadlines ({wt_true} held, "
-             f"{len(wt) - wt_true} did not) and are counted on those dates." if wt else "")
+          f'{" has" if sc == 1 else "s have"} passed, <b>{obs}</b> went as expected. '
+          f"If the bands are right, about <b>{fmt(exp)}</b> should have, and anything from {lo} "
+          f"to {hi} would be unremarkable. That is too few to say anything about calibration yet."
+          + (f" Another {len(wt)} resolved before their deadlines ({wt_hit} as expected, "
+             f"{len(wt) - wt_hit} not) and are counted on those dates." if wt else "")
           + (f" The next scoring date is {long_date(nxt)}." if nxt else "") + "</p>")
+        A('<ul class="scored">' + "".join(
+            f'<li><q>{e(j["claim"])}</q> {band_chip(j["band"], bands)} {status_chip(j)} '
+            f'<span class="lean">{"went as expected" if j["hit"] else "went against its lean"}</span></li>'
+            for j in sorted(scored_j, key=lambda j: j["deadline"])) + "</ul>")
     else:
         A('<p>No judgment has reached its deadline yet, so nothing is scored.</p>')
-    A('<p>An outcome says whether the claim held, not whether the judgment was right. A '
-      "judgment rated <i>highly unlikely</i> is expected not to hold. The bands are wrong only "
-      "if, across many judgments, claims in a band hold much more or much less often than the "
-      "band says.</p>")
     rows = "".join(
         f'<tr><td class="mono" data-l="Deadline">{s["date"]}</td>'
         f'<td class="num" data-l="Due that day">{s["due"]}</td>'
         f'<td class="num" data-l="Scored by then">{s["n"]}</td>'
-        f'<td class="num" data-l="Expected to hold">{s["exp"]:.2f}</td>'
+        f'<td class="num" data-l="Should go as expected">{s["exp"]:.2f}</td>'
         f'<td class="num" data-l="Range (90%)">{s["lo"]} to {s["hi"]}</td>'
-        f'<td class="num" data-l="Held">{"" if s["obs"] is None else s["obs"]}</td></tr>'
+        f'<td class="num" data-l="Went as expected">{"" if s["obs"] is None else s["obs"]}</td></tr>'
         for s in C["steps"])
     A('<details class="tv"><summary>Show as a table</summary><div class="tablewrap"><table>'
       "<thead><tr><th>Deadline</th><th>Due that day</th><th>Scored by then</th>"
-      "<th>Expected to hold</th><th>Range (90%)</th><th>Held</th></tr></thead>"
+      "<th>Should go as expected</th><th>Range (90%)</th><th>Went as expected</th></tr></thead>"
       f"<tbody>{rows}</tbody></table></div></details>")
 
     # Per-band summary with the rate drawn once it means something.
@@ -429,11 +441,13 @@ def build(json_path, out_dir, page, site, issue_href):
       "but cannot fail until June. Counting early resolutions as they arrive would fill the "
       "early record with one kind of outcome. So a judgment is scored when its deadline "
       "passes, whenever it resolved, and the record compares like with like.</p>"
-      "<p><b>Expected counts.</b> Each judgment contributes the midpoint of its band: "
-      "<i>likely</i> (about 55% to 75%) counts as 0.65, <i>unlikely</i> (about 25% to 35%) as "
-      "0.30. The range is the central 90% of the number of claims that would hold if "
-      "each did so with that probability, independently. Some judgments turn on related "
-      "events, so the true range is somewhat wider than shown.</p>"
+      "<p><b>Expected counts.</b> Each judgment is taken at the midpoint of its band. Its "
+      "chance of going as expected is that midpoint if the band is above 50%, and one minus it "
+      "if below: <i>likely</i> (about 55% to 75%) counts as 0.65, <i>unlikely</i> (about 25% to "
+      "35%) as 0.70, <i>highly unlikely</i> as 0.85. The range is the central 90% of the number "
+      "that would go as expected if each did so with that chance, independently. Some judgments "
+      "turn on related events, so the true range is somewhat wider than shown. The per-band "
+      "rows use the plain share of claims that held, which is the direct test of each band.</p>"
       "<p><b>What is left out.</b> Voided and reworded judgments are not scored. A resolution "
       "under review is not counted until it is decided. Judgments made in deep dives are not "
       "listed, because the deep dives are not published.</p>"
