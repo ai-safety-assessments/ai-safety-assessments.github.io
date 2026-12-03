@@ -66,6 +66,25 @@
   mark();
 })();
 
+// Nav separators: hide the dot on any item that starts a wrapped line.
+(function () {
+  var navs = document.querySelectorAll("nav.toc, nav.site");
+  if (!navs.length) return;
+  function mark() {
+    navs.forEach(function (nav) {
+      var prev = null;
+      nav.querySelectorAll("a").forEach(function (a) {
+        a.classList.toggle("row-start", !!prev && a.offsetTop > prev.offsetTop + 4);
+        prev = a;
+      });
+    });
+  }
+  mark();
+  var t = null;
+  addEventListener("resize", function () { clearTimeout(t); t = setTimeout(mark, 100); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(mark);
+})();
+
 // Collapsible sections: open whatever a link or the address bar points into,
 // offer expand/collapse all, and print everything.
 (function () {

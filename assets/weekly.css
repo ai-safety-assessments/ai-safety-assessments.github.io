@@ -249,3 +249,42 @@ nav.site a:first-child{color:var(--ink); font-weight:600; margin-right:auto;}
 nav.site a:hover{color:var(--accent-ink);}
 nav.site + .mast{padding-top:22px;}
 @media print{ nav.site{display:none;} }
+
+/* ---------------------------------------------------------------- *
+ * Separators between nav items. Added 2026-12-03.
+ * Multi-word section names ran together; a centred dot now sits in the
+ * gap between items. It is drawn outside the link, so it is not clickable
+ * and does not join the current-section underline.
+ * ---------------------------------------------------------------- */
+nav.toc{column-gap:22px;}
+nav.toc a, nav.site a{position:relative;}
+nav.toc a + a::before, nav.site a + a + a::before{
+  content:"·"; position:absolute; left:-14px; top:50%; transform:translateY(-52%);
+  color:var(--ink-faint); font-weight:600; pointer-events:none;
+}
+nav.site{column-gap:24px;}
+/* No dot where a wrapped line begins (marked by the page shell's script). */
+nav.toc a.row-start::before, nav.site a.row-start::before{content:none;}
+@media (max-width:700px){
+  /* On phones the section list reads better as a column. */
+  nav.toc{flex-direction:column; align-items:flex-start; row-gap:2px;}
+  nav.toc a + a::before{content:none;}
+  nav.toc .toggle-all{margin-left:0; margin-top:6px;}
+  nav.site a:first-child{flex-basis:100%;}
+}
+
+/* ---------------------------------------------------------------- *
+ * Links without underlines. Added 2026-12-03.
+ * Links are marked by colour and show an underline on hover and keyboard
+ * focus. The light-mode link colour is chosen to clear 4.5:1 against the
+ * page and 3:1 against body text, so a link can be told from the text
+ * around it without the underline.
+ * ---------------------------------------------------------------- */
+:root{--link:#2f7c77;}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--link:#7cc7bf;} }
+:root[data-theme="dark"]{--link:#7cc7bf;}
+a{color:var(--link); text-decoration:none;}
+a:hover, a:focus-visible{text-decoration:underline; text-decoration-thickness:1px;
+  text-underline-offset:3px; text-decoration-color:currentColor;}
+nav.toc a:hover, nav.site a:hover{text-decoration:none;}
+@media print{ a{color:#000; text-decoration:underline;} }

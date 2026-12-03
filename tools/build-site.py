@@ -28,6 +28,17 @@ DESCRIPTION = "Evidence-graded assessment of AI safety developments."
 SECTIONS = ["reports", "baseline"]
 
 
+def _asset_versions():
+    """Short content hashes for the stylesheets, so a changed stylesheet gets a
+    new address and browsers do not pair a new page with a cached old style."""
+    import hashlib
+    return {css.name: hashlib.sha1(css.read_bytes()).hexdigest()[:8]
+            for css in (ROOT / "assets").glob("*.css")}
+
+
+ASSET_V = _asset_versions()
+
+
 def page(title, body, root, canonical, description=DESCRIPTION):
     # Plain substitution, not str.format: the shell carries JavaScript, and
     # every brace in it would otherwise have to be escaped.
@@ -36,6 +47,8 @@ def page(title, body, root, canonical, description=DESCRIPTION):
                        ("canonical", canonical),
                        ("description", html.escape(description)), ("body", body)):
         out = out.replace("{" + key + "}", value)
+    for name, v in ASSET_V.items():
+        out = out.replace(f'assets/{name}"', f'assets/{name}?v={v}"')
     return out
 
 
