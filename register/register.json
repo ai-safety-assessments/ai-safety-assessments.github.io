@@ -1,6 +1,6 @@
 {
- "as_of": "2026-11-30",
- "latest_issue": 13,
+ "as_of": "2026-12-07",
+ "latest_issue": 14,
  "issues": [
   {
    "issue": 1,
@@ -53,6 +53,10 @@
   {
    "issue": 13,
    "date": "2026-11-30"
+  },
+  {
+   "issue": 14,
+   "date": "2026-12-07"
   }
  ],
  "bands": [
@@ -252,7 +256,7 @@
    "status": "open",
    "resolved": null,
    "early": false,
-   "under_review": true
+   "under_review": false
   },
   {
    "issue": 2,
@@ -781,9 +785,9 @@
    "confidence": "moderate",
    "axis": "developer conduct",
    "deadline": "2027-02-28",
-   "status": "open",
-   "resolved": null,
-   "early": false,
+   "status": "true",
+   "resolved": "2026-12-04",
+   "early": true,
    "under_review": false
   },
   {
@@ -795,6 +799,48 @@
    "confidence": "moderate",
    "axis": "governance response",
    "deadline": "2027-02-28",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 14,
+   "source": "issue",
+   "registered": "2026-12-07",
+   "claim": "A United States federal department or agency publishes a statement of its own, attributable to it by name, confirming that its own systems were compromised in an intrusion in which attackers used AI agents (including agentic offensive frameworks such as ARTEX)",
+   "band": "unlikely",
+   "confidence": "moderate",
+   "axis": "governance response",
+   "deadline": "2027-03-07",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 14,
+   "source": "issue",
+   "registered": "2026-12-07",
+   "claim": "At least one of OpenAI or Google DeepMind publishes a document of its own committing it not to apply a newly trained frontier model to research and development on AI capabilities for a stated period or until a stated condition is met",
+   "band": "unlikely",
+   "confidence": "moderate",
+   "axis": "developer conduct",
+   "deadline": "2027-03-07",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 14,
+   "source": "issue",
+   "registered": "2026-12-07",
+   "claim": "The UK AI Security Institute, the UK government, or one of OpenAI, Anthropic, Google DeepMind, Meta or xAI publishes a document of its own stating that AI Security Institute staff have been given embedded access at that developer (working inside the developer with access to models the developer is using internally)",
+   "band": "unlikely",
+   "confidence": "moderate",
+   "axis": "developer conduct",
+   "deadline": "2027-03-07",
    "status": "open",
    "resolved": null,
    "early": false,
