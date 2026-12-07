@@ -222,7 +222,7 @@
       });
       monthTicks(x0, x1, 52, x).forEach(function (tk) { text(g, x(tk.ms), H - m.b + 16, tk.label, "tick", "middle"); });
       svg("line", { x1: m.l, x2: W - m.r, y1: y(D.target), y2: y(D.target), "class": "target" }, g);
-      text(g, m.l + 4, y(D.target) - 5, "about " + D.target + " needed", "tick");
+      text(g, m.l + 4, y(D.target) - 5, "about " + D.target + " to show a large error", "tick");
       var pts = [[x0, 0]], c = 0;
       p.dates.forEach(function (ds) { c += 1; pts.push([t(ds), c]); });
       var id = "pc" + Math.random().toString(36).slice(2, 7);

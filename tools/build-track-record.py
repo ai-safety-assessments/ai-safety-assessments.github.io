@@ -359,13 +359,23 @@ def build(json_path, out_dir, page, site, issue_href):
         A("<p>No deadlines in that period.</p>")
 
     # Progress towards testable numbers.
-    total_sched = len([j for j in J if j["status"] in SCORABLE])
+    total_sched = len([j for j in J if j["status"] in SCORABLE and not j["due"]])
     A('<h2 id="progress">When the record can say more</h2>'
-      f"<p>To tell whether a single band is set too high or too low takes roughly {TARGET} "
-      "scored judgments in that band. Each panel shows how many of a band's judgments are "
+      "<p>A band needs roughly 25 to 35 scored judgments before a large error in it would "
+      "show up: claims holding about 20 points less often than the bottom of the band. Smaller "
+      "errors need more, and so does showing that a band is about right. Each panel shows how "
+      "many of a band's judgments are "
       "scored, and, faded, how many will be by each date from deadlines already set. Every new "
-      f"issue adds to these lines. {total_sched} judgments are open or resolved and waiting "
-      "for their deadline.</p>")
+      f"issue adds to these lines. {total_sched} judgments are open or resolved early and "
+      "waiting for their deadline.</p>"
+      '<p class="note">Where the figure comes from: for each band, the number of scored '
+      "judgments at which a standard test (an exact binomial test, one-sided, 10% chance of a "
+      "false alarm) has an 80% chance of catching a band whose claims hold about 20 points "
+      "less often than its bottom edge. That works out at about 25 for <i>unlikely</i>, and 25 "
+      "to 30 for <i>realistic possibility</i> and 30 to 35 for <i>likely</i>, where the test's "
+      "strength rises unevenly at small counts. The same figure is assumed for the other "
+      "bands. Judgments that turn on related events count for less, so the real number is "
+      "higher.</p>")
     A('<div class="multiples" id="c-progress" data-chart="progress"></div>')
     rows = "".join(
         f'<tr><td data-l="Band">{band_chip(p["band"], bands)}</td>'
@@ -453,7 +463,8 @@ def build(json_path, out_dir, page, site, issue_href):
       "listed, because the deep dives are not published.</p>"
       f"<p><b>How much it can say.</b> With few scored judgments, a record that matches its "
       "bands and one that misses them look much the same. Read the counts, not any share "
-      f"worked out from them, until a band has around {TARGET} scored judgments. The quarterly "
+      "worked out from them, until a band has 25 to 35 scored judgments, and even then only a "
+      "large error would show. The quarterly "
       "calibration review sets out the full analysis.</p>"
       '<p><a href="../about/">How to read this</a> explains the bands and the confidence levels.</p>')
 

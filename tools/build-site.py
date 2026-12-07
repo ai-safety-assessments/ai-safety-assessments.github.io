@@ -87,21 +87,19 @@ def main():
     for css in (ROOT / "assets").glob("*.css"):
         (OUT / "assets" / css.name).write_text(css.read_text(encoding="utf-8"), encoding="utf-8")
 
-    index = ['<header class="mast"><div class="over"><span>AI Safety Assessments</span></div>'
-             "<h1>AI Safety Assessments</h1>"
-             f'<p class="sub">{DESCRIPTION} Claim-level credibility ratings, origin mapping, '
-             "falsifiable judgments with deadlines, and a public track record scored on "
-             "resolution.</p></header>"]
-
+    index = []          # links for any section the home page does not cover
+    weeklies = []
     for section in SECTIONS:
         src = ROOT / section
         docs = sorted((d for d in src.glob("*.md")), reverse=True) if src.is_dir() else []
         if not docs:
             continue
-        index.append(f"<h2>{html.escape(section.title())}</h2><ul>")
+        if section != "reports":
+            index.append(f"<h2>{html.escape(section.title())}</h2><ul>")
         for doc in docs:
             weekly = section == "reports" and doc.stem.endswith("-weekly")
             if weekly:
+                weeklies.append(doc)
                 try:
                     body, title = render_weekly(doc)
                 except subprocess.CalledProcessError as exc:
@@ -122,11 +120,14 @@ def main():
             target.write_text(
                 page(title, body, "../", f"{SITE}{section}/{doc.stem}.html"),
                 encoding="utf-8")
-            index.append(f'<li><a href="{section}/{doc.stem}.html">{html.escape(label)}</a></li>')
-        index.append("</ul>")
+            if section != "reports":
+                index.append(f'<li><a href="{section}/{doc.stem}.html">{html.escape(label)}</a></li>')
+        if section != "reports":
+            index.append("</ul>")
 
     # Track record, built from register/register.json (written by publish.sh).
     register = ROOT / "register" / "register.json"
+    tr = None
     if register.is_file():
         spec = importlib.util.spec_from_file_location(
             "track_record", ROOT / "tools" / "build-track-record.py")
@@ -134,8 +135,6 @@ def main():
         spec.loader.exec_module(tr)
         tr.build(register, OUT, page, SITE,
                  lambda j: f"../reports/{j['registered']}-weekly.html")
-        index.insert(1, '<h2>Track record</h2><ul><li><a href="track-record/">Every judgment '
-                     "and how the outcomes compare with the bands</a></li></ul>")
 
     # About page, built from about.md at the repository root.
     about_src = ROOT / "about.md"
@@ -147,15 +146,13 @@ def main():
                  "The ratings, probability bands and corroboration statuses used in "
                  "AI Safety Assessments, and what an issue does and does not claim."),
             encoding="utf-8")
-        index.append('<h2>About</h2><ul><li><a href="about/">How to read this</a>'
-                     " — the ratings, the probability bands, and what an issue does "
-                     "and does not claim</li></ul>")
 
-    index.append(f'<div class="foot"><span>AI Safety Assessments</span>'
-                 f'<span><a href="track-record/">Track record</a></span>'
-                 f'<span><a href="about/">How to read this</a></span>'
-                 f'<span>Built {datetime.date.today().isoformat()}</span></div>')
-    (OUT / "index.html").write_text(page("Index", "\n".join(index), "", SITE), encoding="utf-8")
+    # Home page and RSS feed: latest issue, earlier issues, track record, coming due.
+    spec = importlib.util.spec_from_file_location("home", ROOT / "tools" / "build-home.py")
+    home = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(home)
+    home.build(weeklies, register if tr else None, OUT, page, SITE,
+               tr.compute if tr else None, extra="\n".join(index))
     print(f"built {len(list(OUT.rglob('*.html')))} pages into {OUT}")
 
 
