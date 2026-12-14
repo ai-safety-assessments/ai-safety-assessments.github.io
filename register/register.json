@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-07",
- "latest_issue": 14,
+ "as_of": "2026-12-14",
+ "latest_issue": 15,
  "issues": [
   {
    "issue": 1,
@@ -57,6 +57,10 @@
   {
    "issue": 14,
    "date": "2026-12-07"
+  },
+  {
+   "issue": 15,
+   "date": "2026-12-14"
   }
  ],
  "bands": [
@@ -253,8 +257,8 @@
    "confidence": "moderate",
    "axis": "governance response",
    "deadline": "2026-12-14",
-   "status": "open",
-   "resolved": null,
+   "status": "false",
+   "resolved": "2026-12-14",
    "early": false,
    "under_review": false
   },
@@ -701,9 +705,9 @@
    "confidence": "moderate",
    "axis": "developer conduct",
    "deadline": "2027-02-16",
-   "status": "open",
-   "resolved": null,
-   "early": false,
+   "status": "true",
+   "resolved": "2026-12-10",
+   "early": true,
    "under_review": false
   },
   {
@@ -841,6 +845,48 @@
    "confidence": "moderate",
    "axis": "developer conduct",
    "deadline": "2027-03-07",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 15,
+   "source": "issue",
+   "registered": "2026-12-14",
+   "claim": "California Assembly Bill 1 of the 2027–28 session passes the California State Assembly on a recorded floor vote on third reading",
+   "band": "likely",
+   "confidence": "moderate",
+   "axis": "governance response",
+   "deadline": "2027-06-04",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 15,
+   "source": "issue",
+   "registered": "2026-12-14",
+   "claim": "At least one of OpenAI, Anthropic, Google DeepMind, Meta or xAI publishes a document of its own stating that it has adopted, follows or will follow one or more of the three technical best practices the UK AI Security Institute published on 10 December 2026",
+   "band": "unlikely",
+   "confidence": "moderate",
+   "axis": "developer conduct",
+   "deadline": "2027-03-14",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 15,
+   "source": "issue",
+   "registered": "2026-12-14",
+   "claim": "OpenAI, or a third-party evaluator under its own name, publishes results of third-party evaluations of a model in the GPT-6.3 Astra family that OpenAI describes as more capable than GPT-6.3 Astra",
+   "band": "likely",
+   "confidence": "moderate",
+   "axis": "developer conduct",
+   "deadline": "2027-03-14",
    "status": "open",
    "resolved": null,
    "early": false,
