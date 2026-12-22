@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-14",
- "latest_issue": 15,
+ "as_of": "2026-12-22",
+ "latest_issue": 16,
  "issues": [
   {
    "issue": 1,
@@ -61,6 +61,10 @@
   {
    "issue": 15,
    "date": "2026-12-14"
+  },
+  {
+   "issue": 16,
+   "date": "2026-12-22"
   }
  ],
  "bands": [
@@ -327,8 +331,8 @@
    "confidence": "low",
    "axis": "developer conduct",
    "deadline": "2026-12-21",
-   "status": "open",
-   "resolved": null,
+   "status": "false",
+   "resolved": "2026-12-21",
    "early": false,
    "under_review": false
   },
@@ -383,8 +387,8 @@
    "confidence": "moderate",
    "axis": "governance response",
    "deadline": "2026-12-21",
-   "status": "open",
-   "resolved": null,
+   "status": "false",
+   "resolved": "2026-12-21",
    "early": false,
    "under_review": false
   },
@@ -663,10 +667,10 @@
    "confidence": "moderate",
    "axis": "capability pace",
    "deadline": "2027-02-09",
-   "status": "open",
-   "resolved": null,
-   "early": false,
-   "under_review": true
+   "status": "true",
+   "resolved": "2026-12-10",
+   "early": true,
+   "under_review": false
   },
   {
    "issue": 10,
@@ -733,9 +737,9 @@
    "confidence": "moderate",
    "axis": "governance response",
    "deadline": "2027-02-23",
-   "status": "open",
-   "resolved": null,
-   "early": false,
+   "status": "true",
+   "resolved": "2026-12-16",
+   "early": true,
    "under_review": false
   },
   {
@@ -887,6 +891,34 @@
    "confidence": "moderate",
    "axis": "developer conduct",
    "deadline": "2027-03-14",
+   "status": "true",
+   "resolved": "2026-12-21",
+   "early": true,
+   "under_review": false
+  },
+  {
+   "issue": 16,
+   "source": "issue",
+   "registered": "2026-12-22",
+   "claim": "The US District Court for the District of Rhode Island grants, in whole or in part, a preliminary injunction or a temporary restraining order against at least one of OpenAI, Anthropic, Google, SpaceX (or SpaceXSI, formerly xAI) or Meta in State of Rhode Island et al. v. OpenAI Foundation et al. (No. 1:26-cv-00944)",
+   "band": "highly unlikely",
+   "confidence": "moderate",
+   "axis": "governance response",
+   "deadline": "2027-06-22",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 16,
+   "source": "issue",
+   "registered": "2026-12-22",
+   "claim": "The UK government publishes draft regulations, or a public consultation on proposed regulations, made or to be made under the powers in the Cyber Security and Resilience (Network and Information Systems) Act concerning incidents in which a security compromise is or may be attributable to a loss of oversight or control of an AI agent",
+   "band": "unlikely",
+   "confidence": "moderate",
+   "axis": "governance response",
+   "deadline": "2027-06-22",
    "status": "open",
    "resolved": null,
    "early": false,
