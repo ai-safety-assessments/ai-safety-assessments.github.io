@@ -1,6 +1,6 @@
 {
- "as_of": "2026-12-22",
- "latest_issue": 16,
+ "as_of": "2026-12-29",
+ "latest_issue": 17,
  "issues": [
   {
    "issue": 1,
@@ -65,6 +65,10 @@
   {
    "issue": 16,
    "date": "2026-12-22"
+  },
+  {
+   "issue": 17,
+   "date": "2026-12-29"
   }
  ],
  "bands": [
@@ -401,8 +405,8 @@
    "confidence": "low",
    "axis": "governance response",
    "deadline": "2026-12-28",
-   "status": "open",
-   "resolved": null,
+   "status": "false",
+   "resolved": "2026-12-28",
    "early": false,
    "under_review": false
   },
@@ -919,6 +923,34 @@
    "confidence": "moderate",
    "axis": "governance response",
    "deadline": "2027-06-22",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 17,
+   "source": "issue",
+   "registered": "2026-12-29",
+   "claim": "Anthropic or METR publishes a document of its own stating that all of the vulnerabilities in Anthropic's internal agent control and monitoring systems that METR reported in its assessment published on 22 December 2026 have been fully patched",
+   "band": "unlikely",
+   "confidence": "moderate",
+   "axis": "developer conduct",
+   "deadline": "2027-06-29",
+   "status": "open",
+   "resolved": null,
+   "early": false,
+   "under_review": false
+  },
+  {
+   "issue": 17,
+   "source": "issue",
+   "registered": "2026-12-29",
+   "claim": "The US Department of Commerce's Bureau of Industry and Security publishes a proposed, interim final or final rule that would require exported covered integrated circuit products to be secured by a chip security mechanism, under the Export Controls Modernization Act of 2026 or otherwise",
+   "band": "realistic possibility",
+   "confidence": "low",
+   "axis": "governance response",
+   "deadline": "2027-06-29",
    "status": "open",
    "resolved": null,
    "early": false,
